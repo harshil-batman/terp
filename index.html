@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiveOne CRM — Customer Acquisition Suite</title>
+  <meta name="description"
+    content="Enterprise Customer Acquisition CRM with AI-powered lead management, bulk order workflows, and intelligent business insights.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+  <div class="app-layout">
+
+    <!-- ========== SIDEBAR ========== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">⚡</div>
+        <div>
+          <h2>LiveOne</h2>
+          <span>CRM Suite v2.0</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-label">Main</div>
+        <div class="nav-item active" data-page="dashboard" onclick="navigate('dashboard')">
+          <span class="icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" data-page="leadInbox" onclick="navigate('leadInbox')">
+          <span class="icon">📥</span> Lead Inbox
+          <span class="nav-badge danger">12</span>
+        </div>
+        <div class="nav-item" data-page="createLead" onclick="navigate('createLead')">
+          <span class="icon">➕</span> Create Lead
+        </div>
+        <div class="nav-item" data-page="followups" onclick="navigate('followups')">
+          <span class="icon">🔔</span> Follow-ups
+          <span class="nav-badge">8</span>
+        </div>
+        <div class="nav-item" data-page="leadTable" onclick="navigate('leadTable')">
+          <span class="icon">📋</span> Lead Table
+        </div>
+
+        <div class="nav-label">Operations</div>
+        <div class="nav-item" data-page="bulkOrders" onclick="navigate('bulkOrders')">
+          <span class="icon">📦</span> Bulk Order Management
+        </div>
+        <div class="nav-item" data-page="reports" onclick="navigate('reports')">
+          <span class="icon">📈</span> Reports
+        </div>
+
+        <div class="nav-label">Intelligence</div>
+        <div class="nav-item" data-page="aiAgents" onclick="navigate('aiAgents')">
+          <span class="icon">🤖</span> AI Agents
+          <span class="nav-badge">5 Active</span>
+        </div>
+
+        <div class="nav-label">Governance</div>
+        <div class="nav-item" data-page="hoApprovals" onclick="navigate('hoApprovals')" data-requires-role="HOD,Admin">
+          <span class="icon">✅</span> AI Nudges
+          <span class="nav-badge danger" id="approvalCount">4</span>
+        </div>
+        <div class="nav-item" data-page="settings" onclick="navigate('settings')">
+          <span class="icon">⚙️</span> Settings
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="ask-ai-btn" onclick="toggleAIPanel()">
+          <span class="sparkle">✨</span> Ask AI Assistant
+        </button>
+      </div>
+    </aside>
+
+    <!-- ========== MAIN ========== -->
+    <main class="main-content">
+
+      <!-- Header -->
+      <header class="top-header">
+        <div class="header-left">
+          <h1 id="pageTitle">Dashboard</h1>
+          <span class="header-breadcrumb" id="breadcrumb">Overview &amp; Analytics</span>
+        </div>
+        <div class="header-right">
+          <div class="role-switcher">
+            <label>Role:</label>
+            <select id="roleSwitcher" onchange="switchRole(this.value)">
+              <option value="HOD">HOD</option>
+              <option value="CAM">CAM</option>
+              <option value="Sales Accounts">Sales Accounts</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div class="header-notif" onclick="toggleAIPanel()" title="Notifications">
+            🔔 <span class="notif-dot"></span>
+          </div>
+          <div class="header-avatar" id="avatarInitials">H</div>
+        </div>
+      </header>
+
+      <div class="page-content">
+
+        <!-- ==================== DASHBOARD ==================== -->
+        <section class="section active" id="sec-dashboard">
+          <div class="kpi-grid" id="kpiGrid"></div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Lead Pipeline</h3><span class="subtitle">Monthly lead flow</span>
+                </div>
+              </div>
+              <div class="chart-container"><canvas id="barChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3>Conversion Funnel</h3><span class="subtitle">Lead → Customer journey</span>
+                </div>
+              </div>
+              <div class="funnel-chart" id="funnelChart"></div>
+            </div>
+          </div>
+
+          <div class="section-title">⚡ Smart Business Alerts</div>
+          <div class="alert-grid" id="alertGrid"></div>
+        </section>
+
+        <!-- ==================== LEAD INBOX ==================== -->
+        <section class="section" id="sec-leadInbox">
+          <div class="data-table-wrap">
+            <div class="data-table-header">
+              <h3>📥 Incoming Leads</h3>
+              <div class="table-filters">
+                <select id="inboxSourceFilter" onchange="renderLeadInbox()">
+                  <option value="">All Sources</option>
+                  <option value="Website">Website</option>
+                  <option value="Referral">Referral</option>
+                  <option value="Trade Show">Trade Show</option>
+                  <option value="Cold Call">Cold Call</option>
+                </select>
+                <input type="text" placeholder="Search leads..." id="inboxSearch" oninput="renderLeadInbox()"
+                  style="width:200px">
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lead Name</th>
+                  <th>Company</th>
+                  <th>Source</th>
+                  <th>Date</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="inboxTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== CREATE LEAD ==================== -->
+        <section class="section" id="sec-createLead">
+          <div class="form-card">
+            <h3>➕ Create New Lead</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Contact Name *</label>
+                <input type="text" id="leadName" placeholder="e.g. Rajesh Kumar">
+              </div>
+              <div class="form-group">
+                <label>Company *</label>
+                <input type="text" id="leadCompany" placeholder="e.g. Tata Motors Ltd">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="leadEmail" placeholder="rajesh@tatamotors.com">
+              </div>
+              <div class="form-group">
+                <label>Phone</label>
+                <input type="tel" id="leadPhone" placeholder="+91 98765 43210">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Source</label>
+                <select id="leadSource">
+                  <option>Website</option>
+                  <option>Referral</option>
+                  <option>Trade Show</option>
+                  <option>Cold Call</option>
+                  <option>LinkedIn</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Division Interest</label>
+                <select id="leadDivision">
+                  <option>Polymers</option>
+                  <option>Chemicals</option>
+                  <option>Metals</option>
+                  <option>Textiles</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <textarea id="leadNotes" rows="3" placeholder="Initial observations, requirements..."></textarea>
+            </div>
+            <button class="btn btn-primary" onclick="createLead()">✨ Create Lead</button>
+          </div>
+        </section>
+
+        <!-- ==================== FOLLOW-UPS ==================== -->
+        <section class="section" id="sec-followups">
+          <div class="section-title">🔔 Upcoming Follow-ups</div>
+          <div class="followup-list" id="followupList"></div>
+        </section>
+
+        <!-- ==================== LEAD TABLE ==================== -->
+        <section class="section" id="sec-leadTable">
+          <div class="data-table-wrap">
+            <div class="data-table-header">
+              <h3>📋 All Leads</h3>
+              <div class="table-filters">
+                <select id="leadStatusFilter" onchange="renderLeadTable()">
+                  <option value="">All Status</option>
+                  <option value="New">New</option>
+                  <option value="Contacted">Contacted</option>
+                  <option value="Evaluation">Evaluation</option>
+                  <option value="Negotiation">Negotiation</option>
+                  <option value="Converted">Converted</option>
+                  <option value="Lost">Lost</option>
+                </select>
+                <input type="text" placeholder="Search..." id="leadTableSearch" oninput="renderLeadTable()"
+                  style="width:180px">
+              </div>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Company</th>
+                  <th>Division</th>
+                  <th>Source</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Assigned</th>
+                  <th>Last Activity</th>
+                </tr>
+              </thead>
+              <tbody id="leadTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== BULK ORDER MANAGEMENT ==================== -->
+        <section class="section" id="sec-bulkOrders">
+          <div class="tabs" id="bulkTabs">
+            <button class="tab-btn active" onclick="switchBulkTab('prices')">💰 Daily Prices</button>
+            <button class="tab-btn" onclick="switchBulkTab('enquiry')">📝 Enquiry & Order</button>
+            <button class="tab-btn" onclick="switchBulkTab('orders')">📦 Order Dashboard</button>
+            <button class="tab-btn" onclick="switchBulkTab('poUpload')">📄 PO Upload</button>
+            <button class="tab-btn" onclick="switchBulkTab('erp')">🏭 ERP Simulation</button>
+            <button class="tab-btn" onclick="switchBulkTab('mis')">📊 MIS Dashboard</button>
+          </div>
+
+          <!-- Prices Tab -->
+          <div class="tab-content active" id="tab-prices">
+            <div class="flex-between mb-24">
+              <h3>💰 Daily Price Management</h3>
+              <button class="btn btn-primary" onclick="openPriceModal()" data-requires-role="HOD,Admin">+ Add
+                Price</button>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Division</th>
+                    <th>Item</th>
+                    <th>Price (₹/kg)</th>
+                    <th>Effective Date</th>
+                    <th>Published At</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="priceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Enquiry Tab -->
+          <div class="tab-content" id="tab-enquiry">
+            <div class="form-card" style="max-width:780px">
+              <h3>📝 Create Enquiry / Order</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Customer</label>
+                  <select id="orderCustomer">
+                    <option>Select Customer...</option>
+                    <option>Reliance Industries</option>
+                    <option>Tata Chemicals</option>
+                    <option>Adani Enterprises</option>
+                    <option>Mahindra & Mahindra</option>
+                    <option>Hindustan Unilever</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Division</label>
+                  <select id="orderDivision" onchange="onOrderDivisionChange()">
+                    <option>Select Division...</option>
+                    <option>Polymers</option>
+                    <option>Chemicals</option>
+                    <option>Metals</option>
+                    <option>Textiles</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Item</label>
+                  <select id="orderItem" onchange="onOrderItemChange()">
+                    <option>Select Item...</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Quantity (kg)</label>
+                  <input type="number" id="orderQty" placeholder="e.g. 5000" min="1">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Published Price (₹/kg)</label>
+                  <input type="text" id="orderPublishedPrice" readonly placeholder="Auto-fetched">
+                </div>
+                <div class="form-group">
+                  <label>Offered Price (₹/kg)</label>
+                  <input type="number" id="orderOfferedPrice" placeholder="Enter offered price" step="0.01"
+                    oninput="checkDiscount()">
+                </div>
+              </div>
+              <div id="discountWarning" class="hidden"
+                style="background:var(--warning-light);padding:12px 16px;border-radius:10px;margin-bottom:16px;font-size:.86rem;color:#92400e;">
+                ⚠️ Price is below published rate. <strong>Discount requires HOD approval.</strong>
+                <div class="form-group mt-12">
+                  <label>Reason for Discount *</label>
+                  <textarea id="discountReason" rows="2" placeholder="Enter justification..."></textarea>
+                </div>
+              </div>
+              <button class="btn btn-primary" onclick="createOrderBooking()">📦 Book Order</button>
+            </div>
+          </div>
+
+          <!-- Orders Dashboard Tab -->
+          <div class="tab-content" id="tab-orders">
+            <div class="data-table-wrap">
+              <div class="data-table-header">
+                <h3>📦 Order Booking Dashboard</h3>
+                <div class="table-filters">
+                  <select id="orderStatusFilter" onchange="renderOrderDashboard()">
+                    <option value="">All Stages</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="Awaiting PO">Awaiting PO</option>
+                    <option value="PO Verified">PO Verified</option>
+                    <option value="ERP Created">ERP Created</option>
+                  </select>
+                  <select id="orderCamFilter" onchange="renderOrderDashboard()">
+                    <option value="">All CAMs</option>
+                    <option value="Priya Sharma">Priya Sharma</option>
+                    <option value="Amit Patel">Amit Patel</option>
+                    <option value="Neha Gupta">Neha Gupta</option>
+                  </select>
+                </div>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Division</th>
+                    <th>Item</th>
+                    <th>Qty (kg)</th>
+                    <th>Price</th>
+                    <th>Value (₹)</th>
+                    <th>CAM</th>
+                    <th>Stage</th>
+                    <th>ERP #</th>
+                  </tr>
+                </thead>
+                <tbody id="orderDashboardBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- PO Upload Tab -->
+          <div class="tab-content" id="tab-poUpload">
+            <div class="form-card" style="max-width:780px">
+              <h3>📄 Upload Purchase Order</h3>
+              <div class="form-group">
+                <label>Select Order</label>
+                <select id="poOrderSelect">
+                  <option>Select an order...</option>
+                </select>
+              </div>
+              <div class="file-upload" id="poDropZone" onclick="document.getElementById('poFileInput').click()">
+                <div class="upload-icon">📁</div>
+                <p>Click to upload PO file (PDF/Excel)</p>
+                <p class="file-name" id="poFileName"></p>
+                <input type="file" id="poFileInput" class="hidden" accept=".pdf,.xlsx,.xls"
+                  onchange="handlePOUpload(event)">
+              </div>
+              <div class="form-row mt-20">
+                <div class="form-group">
+                  <label>PO Quantity (kg)</label>
+                  <input type="number" id="poQty" placeholder="Enter PO quantity">
+                </div>
+                <div class="form-group">
+                  <label>PO Price (₹/kg)</label>
+                  <input type="number" id="poPrice" placeholder="Enter PO price" step="0.01">
+                </div>
+              </div>
+              <div id="poValidation" class="hidden"></div>
+              <div class="btn-group mt-20">
+                <button class="btn btn-outline" onclick="validatePO()">🔍 Validate PO</button>
+                <button class="btn btn-primary" onclick="submitPO()" id="submitPOBtn" disabled>✅ Submit & Verify
+                  PO</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ERP Tab -->
+          <div class="tab-content" id="tab-erp">
+            <div class="section-title">🏭 ERP Blanket Order Simulation</div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order #</th>
+                    <th>Customer</th>
+                    <th>Item</th>
+                    <th>Stage</th>
+                    <th>PO Verified</th>
+                    <th>ERP Order #</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="erpTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- MIS Tab -->
+          <div class="tab-content" id="tab-mis">
+            <div class="section-title">📊 Bulk Order MIS Dashboard</div>
+            <div class="mis-grid" id="misGrid"></div>
+            <div class="grid-2">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Booking Trend</h3><span class="subtitle">Last 7 days</span>
+                  </div>
+                </div>
+                <div class="chart-container"><canvas id="misChart"></canvas></div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3>Stage Distribution</h3>
+                  </div>
+                </div>
+                <div class="funnel-chart" id="orderFunnel"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== REPORTS ==================== -->
+        <section class="section" id="sec-reports">
+          <div class="section-title">📈 Reports Center</div>
+          <div class="report-grid" id="reportGrid"></div>
+        </section>
+
+        <!-- ==================== AI AGENTS ==================== -->
+        <section class="section" id="sec-aiAgents">
+          <div class="flex-between mb-24">
+            <div>
+              <div class="section-title" style="margin-bottom:4px">🤖 AI Agents Control Center</div>
+              <p style="font-size:.86rem;color:var(--text-secondary)">Manage and monitor all AI-powered automation
+                agents</p>
+            </div>
+            <div class="flex-center">
+              <span class="badge badge-success"><span class="badge-dot green"></span> 5 Agents Online</span>
+            </div>
+          </div>
+          <div class="grid-5" id="agentGrid"></div>
+        </section>
+
+        <!-- ==================== HO APPROVALS ==================== -->
+        <section class="section" id="sec-hoApprovals">
+          <div class="flex-between mb-24">
+            <div>
+              <div class="section-title" style="margin-bottom:4px">✅ HO Approval Center</div>
+              <p style="font-size:.86rem;color:var(--text-secondary)">Review and approve CAM-submitted requests</p>
+            </div>
+          </div>
+          <div class="tabs" id="approvalTabs">
+            <button class="tab-btn active" onclick="filterApprovals('Pending')">⏳ Pending</button>
+            <button class="tab-btn" onclick="filterApprovals('Approved')">✅ Approved</button>
+            <button class="tab-btn" onclick="filterApprovals('Rejected')">❌ Rejected</button>
+            <button class="tab-btn" onclick="filterApprovals('')">📋 All</button>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Lead/Customer</th>
+                  <th>Request Type</th>
+                  <th>Requested By</th>
+                  <th>Date</th>
+                  <th>Notes</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="approvalTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==================== SETTINGS ==================== -->
+        <section class="section" id="sec-settings">
+          <div class="settings-grid">
+            <div class="settings-menu">
+              <div class="settings-menu-item active">👤 Profile</div>
+              <div class="settings-menu-item">🔐 Roles & Access</div>
+              <div class="settings-menu-item">🔔 Notifications</div>
+              <div class="settings-menu-item">🎨 Appearance</div>
+              <div class="settings-menu-item">📧 Email Templates</div>
+              <div class="settings-menu-item">🔗 Integrations</div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3>👤 Profile Settings</h3>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Full Name</label>
+                  <input type="text" value="Harshil Patel">
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" value="harshil@liveone.com">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Role</label>
+                  <input type="text" id="settingsRole" value="HOD" readonly>
+                </div>
+                <div class="form-group">
+                  <label>Department</label>
+                  <select>
+                    <option>Sales</option>
+                    <option>Operations</option>
+                    <option>Management</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn btn-primary mt-20">💾 Save Changes</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========== ASK AI PANEL ========== -->
+  <div class="ai-panel" id="aiPanel">
+    <div class="ai-panel-header">
+      <h3>✨ AI Assistant</h3>
+      <button class="ai-panel-close" onclick="toggleAIPanel()">✕</button>
+    </div>
+    <div class="ai-chips">
+      <button class="ai-chip" onclick="askAI('Show top leads')">Top Leads</button>
+      <button class="ai-chip" onclick="askAI('Pending approvals summary')">Approvals</button>
+      <button class="ai-chip" onclick="askAI('Conversion rate analysis')">Conversion</button>
+      <button class="ai-chip" onclick="askAI('Pricing insights')">Pricing</button>
+      <button class="ai-chip" onclick="askAI('Follow-up reminders')">Follow-ups</button>
+    </div>
+    <div class="ai-messages" id="aiMessages">
+      <div class="ai-msg bot">
+        👋 Hello! I'm your AI assistant. Ask me about leads, approvals, pricing, performance, or anything else.
+        <span class="ref">📊 Data as of today</span>
+      </div>
+    </div>
+    <div class="ai-input-wrap">
+      <input type="text" id="aiInput" placeholder="Ask about leads, approvals, pricing, performance…"
+        onkeydown="if(event.key==='Enter')sendAI()">
+      <button onclick="sendAI()">➤</button>
+    </div>
+  </div>
+
+  <!-- ========== MODALS ========== -->
+
+  <!-- Price Modal -->
+  <div class="modal-overlay" id="priceModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closePriceModal()">✕</button>
+      <h3>💰 Add / Edit Price</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Division</label>
+          <select id="priceDivision">
+            <option>Polymers</option>
+            <option>Chemicals</option>
+            <option>Metals</option>
+            <option>Textiles</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Item</label>
+          <input type="text" id="priceItem" placeholder="e.g. HDPE Granules">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₹/kg)</label>
+          <input type="number" id="priceValue" placeholder="e.g. 125.50" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Effective Date</label>
+          <input type="date" id="priceDate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="priceStatus">
+          <option>Draft</option>
+          <option>Published</option>
+        </select>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="savePrice()">💾 Save Price</button>
+        <button class="btn btn-outline" onclick="closePriceModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Approval Action Modal -->
+  <div class="modal-overlay" id="approvalModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeApprovalModal()">✕</button>
+      <h3 id="approvalModalTitle">Approval Action</h3>
+      <p id="approvalModalDesc" style="font-size:.88rem;color:var(--text-secondary);margin-bottom:16px"></p>
+      <div class="form-group">
+        <label>Comments</label>
+        <textarea id="approvalComments" rows="3" placeholder="Add your comments..."></textarea>
+      </div>
+      <div class="btn-group" id="approvalModalActions"></div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" style="position:fixed;bottom:24px;right:24px;z-index:9999;display:none;">
+    <div
+      style="background:#1e293b;color:#fff;padding:14px 22px;border-radius:12px;font-size:.88rem;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2);display:flex;align-items:center;gap:10px;animation:fadeSlide .3s ease;">
+      <span id="toastIcon">✅</span>
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
